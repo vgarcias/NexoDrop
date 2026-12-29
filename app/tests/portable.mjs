@@ -5,7 +5,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSy
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-const zip = join("entrega", readdirSync("entrega").find((f) => f.endsWith("_portable.zip")));
+const zip = join("entrega", `NexoDrop_${JSON.parse(readFileSync("tauri.conf.json", "utf8")).version}_portable.zip`);
 const root = mkdtempSync(join(tmpdir(), "nexodrop portátil "));
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let ok = true;

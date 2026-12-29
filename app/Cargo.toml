@@ -1,8 +1,8 @@
 [package]
 name = "nexodrop"
-version = "1.1.0"
+version = "1.2.0"
 edition = "2021"
-description = "Comparte archivos entre equipos Windows de la misma red local"
+description = "Share files between Windows computers on the same local network"
 license = "MIT"
 default-run = "nexodrop"
 

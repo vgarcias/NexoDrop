@@ -1,4 +1,4 @@
-const number = (n, digits) => n.toLocaleString("es", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+import { lang, number, t } from "./i18n.js";
 export function bytes(n) {
     const units = ["bytes", "KB", "MB", "GB", "TB"];
     let u = 0;
@@ -11,11 +11,11 @@ export function bytes(n) {
 export const speed = (n) => `${number(n / 1048576, n < 10485760 ? 1 : 0)} MB/s`;
 export function remaining(seconds) {
     if (seconds < 60)
-        return `quedan ${Math.max(1, Math.round(seconds))} s`;
+        return t("eta.s", { s: Math.max(1, Math.round(seconds)) });
     if (seconds < 3600)
-        return `quedan ${Math.round(seconds / 60)} min`;
-    return `quedan ${Math.floor(seconds / 3600)} h ${Math.round((seconds % 3600) / 60)} min`;
+        return t("eta.min", { m: Math.round(seconds / 60) });
+    return t("eta.h", { h: Math.floor(seconds / 3600), m: Math.round((seconds % 3600) / 60) });
 }
-export const count = (n, one, many) => `${n.toLocaleString("es")} ${n === 1 ? one : many}`;
 export const baseName = (path) => path.split(/[\\/]/).filter(Boolean).pop() ?? path;
-export const when = (ms) => new Date(ms).toLocaleString("es", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+export const withMore = (name, n) => (n > 0 ? t("more", { name, n }) : name);
+export const when = (ms) => new Date(ms).toLocaleString(lang, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -21,6 +21,7 @@
       <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" /></symbol>
       <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></symbol>
       <symbol id="i-ok" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" /><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17" /></symbol>
     </svg>
 
     <header>
@@ -31,49 +32,49 @@
           <p id="my-user"></p>
         </div>
       </div>
-      <label class="switch" title="Al desactivarlo, este equipo deja de usar la red">
+      <label class="switch" data-t-title="share.hint">
         <span id="status-text" role="status"></span>
-        <input id="sharing" type="checkbox" role="switch" aria-label="Visible para otros equipos" />
+        <input id="sharing" type="checkbox" role="switch" data-t-label="share.label" />
       </label>
-      <button id="open-history" class="ghost" aria-label="Historial" title="Historial"><svg class="icon"><use href="#i-clock" /></svg></button>
-      <button id="open-settings" class="ghost" aria-label="Ajustes" title="Ajustes"><svg class="icon"><use href="#i-gear" /></svg></button>
+      <button id="open-history" class="ghost" data-t-label="history"><svg class="icon"><use href="#i-clock" /></svg></button>
+      <button id="open-settings" class="ghost" data-t-label="settings"><svg class="icon"><use href="#i-gear" /></svg></button>
     </header>
 
     <div id="notice" class="notice" hidden>
       <p id="notice-text"></p>
-      <button id="notice-action" class="small">Permitir</button>
+      <button id="notice-action" class="small" data-t="allow">Allow</button>
     </div>
 
     <main>
       <section aria-labelledby="devices-title">
-        <h2 id="devices-title">Equipos cercanos</h2>
+        <h2 id="devices-title" data-t="devices">Nearby computers</h2>
         <div id="devices"></div>
         <details id="help" hidden>
-          <summary>¿No aparece el otro equipo?</summary>
+          <summary data-t="help.title">Can't see the other computer?</summary>
           <ul>
-            <li>Abre NexoDrop también en el otro equipo y comprueba que está visible.</li>
-            <li>Conecta los dos al mismo router. Una red de invitados suele aislar los equipos entre sí.</li>
-            <li>Si el otro equipo muestra un aviso del firewall, pulsa «Permitir» allí.</li>
-            <li>Desactiva la VPN un momento: puede ocultar la red local.</li>
+            <li data-t="help.1">Open NexoDrop on the other computer too, and check that it is visible.</li>
+            <li data-t="help.2">Connect both to the same router. Guest networks usually isolate computers from each other.</li>
+            <li data-t="help.3">If the other computer shows a firewall notice, click “Allow” there.</li>
+            <li data-t="help.4">Turn off your VPN for a moment: it can hide the local network.</li>
           </ul>
         </details>
       </section>
 
       <section id="drop">
         <svg class="icon"><use href="#i-drop" /></svg>
-        <p id="drop-title">Arrastra archivos o carpetas aquí para compartirlos.</p>
+        <p id="drop-title"></p>
         <p id="drop-hint"></p>
         <div class="row">
-          <button id="pick-files">Elegir archivos</button>
-          <button id="pick-folder">Elegir carpeta</button>
-          <button id="unstage" hidden>Quitar</button>
+          <button id="pick-files" data-t="drop.files">Choose files</button>
+          <button id="pick-folder" data-t="drop.folder">Choose folder</button>
+          <button id="unstage" hidden data-t="drop.remove">Remove</button>
         </div>
       </section>
 
       <section id="transfers-box" aria-labelledby="transfers-title" hidden>
         <div class="head">
-          <h2 id="transfers-title">Transferencias</h2>
-          <button id="forget" class="link">Limpiar terminadas</button>
+          <h2 id="transfers-title" data-t="transfers">Transfers</h2>
+          <button id="forget" class="link" data-t="clear_done">Clear finished</button>
         </div>
         <ul id="transfers"></ul>
       </section>
@@ -86,82 +87,85 @@
       <p id="ask-total"></p>
       <div id="ask-code-box">
         <strong id="ask-code"></strong>
-        <span>Comprueba que el otro equipo muestra este mismo código.</span>
+        <span data-t="ask.code">Check that the other computer shows this same code.</span>
       </div>
       <fieldset id="ask-dup">
         <legend id="ask-dup-text"></legend>
-        <label><input type="radio" name="dup" value="rename" checked /> Conservar ambos</label>
-        <label><input type="radio" name="dup" value="replace" /> Reemplazar</label>
-        <label><input type="radio" name="dup" value="skip" /> Omitir</label>
+        <label><input type="radio" name="dup" value="rename" checked /> <span data-t="dup.rename">Keep both</span></label>
+        <label><input type="radio" name="dup" value="replace" /> <span data-t="dup.replace">Replace</span></label>
+        <label><input type="radio" name="dup" value="skip" /> <span data-t="dup.skip">Skip</span></label>
       </fieldset>
       <div class="row end">
-        <button id="ask-no">Rechazar</button>
-        <button id="ask-yes" class="primary">Aceptar y guardar</button>
+        <button id="ask-no" data-t="ask.no">Decline</button>
+        <button id="ask-yes" class="primary" data-t="ask.yes">Accept and save</button>
       </div>
     </dialog>
 
     <dialog id="closing" aria-labelledby="closing-title">
-      <h2 id="closing-title">Hay una transferencia en marcha</h2>
-      <p>Si cierras NexoDrop, se cancelará y se borrará lo que no haya terminado.</p>
+      <h2 id="closing-title" data-t="closing.title">A transfer is in progress</h2>
+      <p data-t="closing.text">If you close NexoDrop, it will be cancelled and anything unfinished will be deleted.</p>
       <div class="row end">
-        <button id="closing-yes">Cerrar y cancelar</button>
-        <button id="closing-no" class="primary">Seguir</button>
+        <button id="closing-yes" data-t="closing.yes">Close and cancel</button>
+        <button id="closing-no" class="primary" data-t="closing.no">Keep going</button>
       </div>
     </dialog>
 
     <dialog id="settings" class="panel" aria-labelledby="settings-title">
       <div class="head">
-        <h2 id="settings-title">Ajustes</h2>
-        <button class="ghost" data-close aria-label="Cerrar"><svg class="icon"><use href="#i-x" /></svg></button>
+        <h2 id="settings-title" data-t="settings">Settings</h2>
+        <button class="ghost" data-close data-t-label="close"><svg class="icon"><use href="#i-x" /></svg></button>
       </div>
-      <label class="field">Nombre de este equipo<input id="s-name" maxlength="48" spellcheck="false" /></label>
+      <label class="field"><span class="with-icon"><svg class="icon"><use href="#i-globe" /></svg><span data-t="set.language">Language</span></span>
+        <select id="s-language"></select>
+      </label>
+      <label class="field"><span data-t="set.name">Name of this computer</span><input id="s-name" maxlength="48" spellcheck="false" /></label>
       <div class="field">
-        <span>Guardar lo recibido en</span>
-        <div class="path"><output id="s-dir"></output><button id="s-dir-pick" class="small">Cambiar</button></div>
+        <span data-t="set.dir">Save received files in</span>
+        <div class="path"><output id="s-dir"></output><button id="s-dir-pick" class="small" data-t="set.change">Change</button></div>
       </div>
-      <label class="field">Pedir confirmación al recibir
+      <label class="field"><span data-t="set.confirm">Ask for confirmation when receiving</span>
         <select id="s-confirm">
-          <option value="always">Siempre</option>
-          <option value="unknown">Solo de equipos nuevos</option>
+          <option value="always" data-t="set.always">Always</option>
+          <option value="unknown" data-t="set.new">Only from new computers</option>
         </select>
       </label>
-      <label class="field">Si el archivo ya existe
+      <label class="field"><span data-t="set.dup">If the file already exists</span>
         <select id="s-dup">
-          <option value="ask">Preguntar</option>
-          <option value="rename">Conservar ambos</option>
-          <option value="replace">Reemplazar</option>
-          <option value="skip">Omitir</option>
+          <option value="ask" data-t="dup.ask">Ask</option>
+          <option value="rename" data-t="dup.rename">Keep both</option>
+          <option value="replace" data-t="dup.replace">Replace</option>
+          <option value="skip" data-t="dup.skip">Skip</option>
         </select>
       </label>
-      <label class="field">Tamaño máximo por envío recibido
+      <label class="field"><span data-t="set.max">Maximum size per received transfer</span>
         <select id="s-max">
-          <option value="0">Sin límite</option>
+          <option value="0" data-t="set.unlimited">No limit</option>
           <option value="1">1 GB</option>
           <option value="10">10 GB</option>
           <option value="50">50 GB</option>
           <option value="100">100 GB</option>
         </select>
       </label>
-      <label class="field">Tema
+      <label class="field"><span data-t="set.theme">Theme</span>
         <select id="s-theme">
-          <option value="system">Como Windows</option>
-          <option value="light">Claro</option>
-          <option value="dark">Oscuro</option>
+          <option value="system" data-t="theme.system">Same as Windows</option>
+          <option value="light" data-t="theme.light">Light</option>
+          <option value="dark" data-t="theme.dark">Dark</option>
         </select>
       </label>
-      <label class="check"><input id="s-start" type="checkbox" /> Buscar equipos al abrir NexoDrop</label>
+      <label class="check"><input id="s-start" type="checkbox" /> <span data-t="set.start">Look for computers when NexoDrop opens</span></label>
       <p id="version" class="faint"></p>
     </dialog>
 
     <dialog id="history" class="panel" aria-labelledby="history-title">
       <div class="head">
-        <h2 id="history-title">Historial</h2>
-        <button class="ghost" data-close aria-label="Cerrar"><svg class="icon"><use href="#i-x" /></svg></button>
+        <h2 id="history-title" data-t="history">History</h2>
+        <button class="ghost" data-close data-t-label="close"><svg class="icon"><use href="#i-x" /></svg></button>
       </div>
       <ul id="history-list"></ul>
       <div class="row">
-        <button id="history-folder">Abrir carpeta de recibidos</button>
-        <button id="history-clear">Borrar historial</button>
+        <button id="history-folder" data-t="hist.open">Open received files folder</button>
+        <button id="history-clear" data-t="hist.clear">Clear history</button>
       </div>
     </dialog>
 

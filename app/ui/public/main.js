@@ -1,5 +1,6 @@
 import { invoke, listen, onDrag, } from "./api.js";
-import { baseName, bytes, count, when } from "./format.js";
+import { baseName, bytes, when, withMore } from "./format.js";
+import { t, useLanguage } from "./i18n.js";
 import { $, all, el, forgetEnded, icon, render, titleOf } from "./transfers.js";
 const HELP_AFTER = 10_000;
 let settings;
@@ -11,11 +12,11 @@ let network = true;
 let helpTimer = 0;
 let toastTimer = 0;
 function toast(text) {
-    const t = $("#toast");
-    t.textContent = String(text);
-    t.hidden = false;
+    const box = $("#toast");
+    box.textContent = String(text);
+    box.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(() => (t.hidden = true), 6000);
+    toastTimer = window.setTimeout(() => (box.hidden = true), 6000);
 }
 const run = (p) => void p.catch(toast);
 // ---------- Equipos ----------
@@ -27,9 +28,7 @@ function renderPeers() {
         const empty = el("div", "empty");
         if (sharing && network)
             empty.append(el("span", "seek"));
-        empty.append(el("p", "", !sharing ? "Activa «Visible» para encontrar otros equipos."
-            : !network ? "Este equipo no está conectado a ninguna red."
-                : "Buscando… Abre NexoDrop en el otro equipo."));
+        empty.append(el("p", "", t(!sharing ? "find.off" : !network ? "find.offline" : "find.searching")));
         box.replaceChildren(empty);
     }
     else {
@@ -38,7 +37,7 @@ function renderPeers() {
             b.dataset.peer = p.id;
             b.setAttribute("aria-pressed", String(p.id === selected));
             const text = el("span");
-            text.append(el("b", "", p.name), el("small", "", p.user ? `${p.user} · Disponible` : "Disponible"));
+            text.append(el("b", "", p.name), el("small", "", [p.user, t("available")].filter(Boolean).join(" · ")));
             b.append(icon("pc"), text, icon("ok", "icon mark"));
             b.onclick = () => {
                 if (staged.length)
@@ -62,13 +61,12 @@ function renderDrop() {
     $("#drop").classList.toggle("staged", staged.length > 0);
     $("#unstage").hidden = !staged.length;
     if (staged.length) {
-        const extra = staged.length - 1;
-        $("#drop-title").textContent = `${baseName(staged[0])}${extra ? ` y ${extra} más` : ""}`;
-        $("#drop-hint").textContent = peers.length ? "Elige arriba a qué equipo enviarlo." : "Se enviará cuando elijas un equipo.";
+        $("#drop-title").textContent = withMore(baseName(staged[0]), staged.length - 1);
+        $("#drop-hint").textContent = t(peers.length ? "drop.choose" : "drop.later");
     }
     else {
-        $("#drop-title").textContent = "Arrastra archivos o carpetas aquí para compartirlos.";
-        $("#drop-hint").textContent = to ? `Se enviarán a ${to.name}.` : peers.length ? "Elige un equipo o suéltalos sobre su tarjeta." : "";
+        $("#drop-title").textContent = t("drop.title");
+        $("#drop-hint").textContent = to ? t("drop.to", { name: to.name }) : peers.length ? t("drop.pick") : "";
     }
 }
 function send(peer, paths) {
@@ -109,26 +107,26 @@ void onDrag((e) => {
 let asking = null;
 function nextRequest() {
     const dialog = $("#ask");
-    const waiting = [...all.values()].filter((t) => !t.sending && t.state === "asking");
-    const t = waiting.find((x) => x.id === asking) ?? waiting[0];
-    if (!t) {
+    const waiting = [...all.values()].filter((r) => !r.sending && r.state === "asking");
+    const r = waiting.find((x) => x.id === asking) ?? waiting[0];
+    if (!r) {
         asking = null;
         if (dialog.open)
             dialog.close();
         return;
     }
-    const fresh = asking !== t.id;
-    asking = t.id;
-    $("#ask-title").textContent = `${t.peer_name} quiere enviarte ${t.items_total === 1 ? "un elemento" : `${t.items_total} elementos`}`;
-    $("#ask-who").textContent = [t.peer_user, t.known ? "Ya has compartido con este equipo" : "Es la primera vez con este equipo"].filter(Boolean).join(" · ");
-    $("#ask-items").replaceChildren(...t.items.map((i) => el("li", "", i)));
-    if (t.items_total > t.items.length)
-        $("#ask-items").append(el("li", "", `…y ${t.items_total - t.items.length} más`));
-    $("#ask-total").textContent = `${count(t.files_total, "archivo", "archivos")} · ${bytes(t.bytes_total)} · se guardará en ${baseName(t.folder)}`;
-    $("#ask-code-box").hidden = t.known;
-    $("#ask-code").textContent = t.code;
-    $("#ask-dup").hidden = !t.conflicts;
-    $("#ask-dup-text").textContent = t.conflicts === 1 ? "Ya tienes un archivo con ese nombre" : `Ya tienes ${t.conflicts} archivos con esos nombres`;
+    const fresh = asking !== r.id;
+    asking = r.id;
+    $("#ask-title").textContent = t("ask.title", { name: r.peer_name, n: r.items_total });
+    $("#ask-who").textContent = [r.peer_user, t(r.known ? "ask.known" : "ask.first")].filter(Boolean).join(" · ");
+    $("#ask-items").replaceChildren(...r.items.map((i) => el("li", "", i)));
+    if (r.items_total > r.items.length)
+        $("#ask-items").append(el("li", "", t("more.list", { n: r.items_total - r.items.length })));
+    $("#ask-total").textContent = [t("files", { n: r.files_total }), bytes(r.bytes_total), t("ask.saved", { folder: baseName(r.folder) })].join(" · ");
+    $("#ask-code-box").hidden = r.known;
+    $("#ask-code").textContent = r.code;
+    $("#ask-dup").hidden = !r.conflicts;
+    $("#ask-dup-text").textContent = t("ask.dup", { n: r.conflicts });
     if (fresh)
         $('input[name="dup"][value="rename"]').checked = true;
     if (!dialog.open) {
@@ -139,11 +137,11 @@ function nextRequest() {
     }
 }
 function decide(accept) {
-    const t = asking && all.get(asking);
-    if (!t)
+    const r = asking && all.get(asking);
+    if (!r)
         return;
     const chosen = $('input[name="dup"]:checked').value;
-    run(invoke("decide", { id: t.id, accept, policy: t.conflicts ? chosen : null }));
+    run(invoke("decide", { id: r.id, accept, policy: r.conflicts ? chosen : null }));
 }
 function onTransfer(t) {
     render(t);
@@ -158,30 +156,28 @@ const busy = () => [...all.values()].some((t) => !["completed", "rejected", "can
 // ---------- Estado y firewall ----------
 function renderStatus() {
     $("#sharing").checked = sharing;
-    $("#status-text").textContent = !sharing ? "No visible" : network ? "Visible" : "Sin red";
+    $("#status-text").textContent = t(!sharing ? "status.hidden" : network ? "status.visible" : "status.offline");
     renderPeers();
 }
 async function checkFirewall() {
     const s = sharing ? await invoke("firewall_status") : null;
     $("#notice").hidden = !s?.blocked;
     if (s?.blocked) {
-        $("#notice-text").textContent = s.public
-            ? "Windows trata esta red como pública y su firewall impide que te envíen archivos. Permítelo solo si confías en esta red."
-            : "El firewall de Windows impide que otros equipos te envíen archivos.";
+        $("#notice-text").textContent = t(s.public ? "fw.public" : "fw.blocked");
     }
 }
 $("#notice-action").onclick = async () => {
     const ok = await invoke("allow_firewall");
     await checkFirewall();
     if (!ok)
-        toast("Windows no ha dado permiso. Podrás enviar, pero quizá no recibir.");
+        toast(t("fw.denied"));
 };
 $("#sharing").onchange = async (e) => {
     const box = e.target;
     const on = box.checked;
     if (!on && busy()) {
         box.checked = true;
-        return toast("Espera a que termine la transferencia o cancélala antes.");
+        return toast(t("busy"));
     }
     box.disabled = true;
     await invoke("set_sharing", { on }).catch(toast);
@@ -191,6 +187,7 @@ $("#sharing").onchange = async (e) => {
 // ---------- Ajustes e historial ----------
 const field = (id) => $(id);
 function fillSettings() {
+    field("#s-language").value = settings.language;
     field("#s-name").value = settings.device_name;
     $("#s-dir").textContent = settings.download_dir;
     $("#s-dir").title = settings.download_dir;
@@ -210,6 +207,16 @@ async function save(change) {
     }
     fillSettings();
 }
+field("#s-language").onchange = async () => {
+    const before = settings.language;
+    await save({ language: field("#s-language").value });
+    if (settings.language === before)
+        return;
+    // Recargar vuelve a pintarlo todo por el camino de siempre; Rust conserva
+    // equipos y transferencias, y aquí se guarda lo único que solo sabe la ventana.
+    sessionStorage.setItem("reopen", JSON.stringify({ staged, selected }));
+    location.reload();
+};
 field("#s-name").onchange = () => void save({ device_name: field("#s-name").value });
 field("#s-confirm").onchange = () => void save({ confirm: field("#s-confirm").value });
 field("#s-dup").onchange = () => void save({ duplicates: field("#s-dup").value });
@@ -221,17 +228,16 @@ $("#s-dir-pick").onclick = async () => {
     if (dir)
         await save({ download_dir: dir });
 };
-const results = { completed: "Completado", rejected: "Rechazado", cancelled: "Cancelado", failed: "Con errores" };
 async function showHistory() {
     const list = await invoke("history");
     $("#history-list").replaceChildren(...list.map((h) => {
         const li = el("li");
-        const size = h.files ? ` · ${count(h.files, "archivo", "archivos")}, ${bytes(h.bytes)}` : "";
-        li.append(el("b", "", h.title), el("small", "", `${h.sent ? "Para" : "De"} ${h.peer} · ${when(h.when)}${size} · ${results[h.state] ?? h.state}`));
+        const size = h.files ? ` · ${t("files", { n: h.files })}, ${bytes(h.bytes)}` : "";
+        li.append(el("b", "", withMore(h.title, h.more)), el("small", "", `${t(h.sent ? "hist.to" : "hist.from", { name: h.peer })} · ${when(h.when)}${size} · ${t(`res.${h.state}`)}`));
         return li;
     }));
     if (!list.length)
-        $("#history-list").append(el("li", "", "Aquí verás lo que envíes y recibas."));
+        $("#history-list").append(el("li", "", t("hist.empty")));
     $("#history-clear").hidden = !list.length;
 }
 $("#open-settings").onclick = () => {
@@ -249,7 +255,7 @@ $("#history-clear").onclick = async () => {
 };
 document.querySelectorAll("dialog.panel").forEach((d) => {
     d.querySelector("[data-close]").onclick = () => d.close();
-    d.addEventListener("click", (e) => e.target === d && e.offsetX < 0 && d.close());
+    d.addEventListener("click", (e) => e.target === d && (e.offsetX < 0 || e.offsetX > d.offsetWidth) && d.close());
 });
 // ---------- Resto de botones ----------
 $("#pick-files").onclick = async () => offer(await invoke("pick", { folder: false }));
@@ -290,11 +296,25 @@ await listen("confirm-close", () => {
 });
 const start = await invoke("init");
 ({ settings, sharing, network, peers } = start);
+useLanguage(settings.language, start.texts);
+$("#s-language").replaceChildren(...start.languages.map(([code, name]) => {
+    const o = el("option", "", name);
+    o.value = o.lang = code;
+    return o;
+}));
 $("#my-user").textContent = start.user;
-$("#version").textContent = `NexoDrop ${start.version}. Solo usa la red local y solo mientras está abierto.`;
+$("#version").textContent = t("version", { version: start.version });
 fillSettings();
 renderStatus();
 start.transfers.forEach(onTransfer);
+const reopen = sessionStorage.getItem("reopen");
+if (reopen) {
+    sessionStorage.removeItem("reopen");
+    ({ staged, selected } = JSON.parse(reopen));
+    renderPeers();
+    if (!asking)
+        $("#settings").showModal();
+}
 void checkFirewall();
 if (start.screenshot) {
     let frames = 0;

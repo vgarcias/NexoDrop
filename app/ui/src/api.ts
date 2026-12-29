@@ -17,17 +17,19 @@ export interface Transfer {
 export type Duplicates = "ask" | "rename" | "replace" | "skip";
 
 export interface Settings {
+  language: string;
   device_name: string; download_dir: string; confirm: "always" | "unknown"; duplicates: Duplicates;
   discover_on_start: boolean; theme: "system" | "light" | "dark"; max_gb: number; buffer_kb: number;
 }
 
 export interface Init {
+  languages: [code: string, name: string][]; texts: Record<string, string | Record<string, string>>;
   settings: Settings; sharing: boolean; network: boolean; user: string; version: string;
   peers: Peer[]; transfers: Transfer[]; screenshot: boolean;
 }
 
 export interface HistoryEntry {
-  when: number; sent: boolean; peer: string; title: string; files: number; bytes: number; state: State;
+  when: number; sent: boolean; peer: string; title: string; more: number; files: number; bytes: number; state: State;
 }
 
 export type NodeEvent =

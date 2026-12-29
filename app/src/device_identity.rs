@@ -34,7 +34,7 @@ impl Identity {
 }
 
 pub fn computer_name() -> String {
-    std::env::var("COMPUTERNAME").unwrap_or_else(|_| "Mi equipo".into())
+    std::env::var("COMPUTERNAME").unwrap_or_else(|_| "PC".into())
 }
 
 pub fn user_name() -> String {

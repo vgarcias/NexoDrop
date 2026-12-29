@@ -10,6 +10,9 @@
 Si Windows tiene tu red marcada como **pública**, NexoDrop lo dirá y ofrecerá
 el botón **Permitir**.
 
+**Idioma:** el instalador usa el de Windows. NexoDrop se abre en inglés; se cambia
+en **Settings → Language**.
+
 **Actualizar:** ejecuta el instalador nuevo encima; se conservan los ajustes.
 **Desinstalar:** Configuración → Aplicaciones → NexoDrop. También quita la regla del firewall.
 

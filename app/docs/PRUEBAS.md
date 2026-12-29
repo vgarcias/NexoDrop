@@ -4,8 +4,8 @@
 
 | Orden | Qué comprueba |
 |---|---|
-| `cargo test` | Rutas peligrosas, duplicados, hash, tramas; dos nodos por TCP+TLS: carpetas y nombres especiales, rechazo, reintento, pausa, cancelación, corte y reanudación, cierre a mitad, equipo suplantado, archivo alterado, límite de tamaño, ambos sentidos a la vez |
-| `node tests/ventana.mjs` | Dos ventanas reales: encontrarse, enviar, aceptar, rechazar, pausar, historial, ajustes y cierre completo |
+| `cargo test` | Rutas peligrosas, duplicados, hash, tramas; dos nodos por TCP+TLS: carpetas y nombres especiales, rechazo, reintento, pausa, cancelación, corte y reanudación, cierre a mitad, equipo suplantado, archivo alterado, límite de tamaño, ambos sentidos a la vez; idiomas completos |
+| `node tests/ventana.mjs` | Dos ventanas reales: encontrarse, enviar, aceptar, rechazar, pausar, historial, ajustes, cierre completo y los diez idiomas (nada sin traducir ni fuera de la ventana) |
 | `node tests/portable.mjs` | La versión portable: se abre, guarda los datos a su lado y se cierra |
 | `cargo test --test red_real -- --ignored` | mDNS por la tarjeta de red real y lectura del firewall |
 

@@ -1,24 +1,31 @@
 //! Avisos de Windows, solo si la ventana no está a la vista.
 
 use crate::ui::WINDOW;
-use nexodrop::transfer_engine::{State, View};
+use nexodrop::{
+    i18n,
+    transfer_engine::{State, View},
+};
 use tauri::{AppHandle, Manager, UserAttentionType};
 use tauri_plugin_notification::NotificationExt;
 
-pub fn on_change(app: &AppHandle, before: Option<State>, now: &View) {
+/// `now` llega ya traducida.
+pub fn on_change(app: &AppHandle, lang: &str, before: Option<State>, now: &View) {
     if before == Some(now.state) {
         return;
     }
-    let what = match now.items_total {
-        1 => format!("«{}»", now.items.first().map_or("", String::as_str)),
-        n => format!("{n} elementos"),
+    let first = now.items.first().map_or("", String::as_str);
+    let more = now.items_total.saturating_sub(1);
+    let what = match more {
+        0 => first.to_string(),
+        n => i18n::text(lang, "more", &[("name", first), ("n", &n.to_string())]),
     };
-    let peer = &now.peer_name;
+    let peer = now.peer_name.as_str();
+    let say = |key: &str| i18n::text(lang, key, &[("name", peer), ("what", &what)]);
     let (title, body) = match (now.sending, now.state) {
-        (false, State::Asking) => (format!("{peer} quiere enviarte algo"), format!("{what}. Abre NexoDrop para aceptar o rechazar.")),
-        (false, State::Completed) => ("Archivos recibidos".into(), format!("{what} de {peer}, comprobado y guardado.")),
-        (true, State::Completed) => ("Envío terminado".into(), format!("{what} ya está en {peer}.")),
-        (_, State::Failed) => ("No se ha completado la transferencia".into(), format!("{what} · {peer}. {}", now.message)),
+        (false, State::Asking) => (say("n.ask"), say("n.ask.body")),
+        (false, State::Completed) => (say("n.received"), say("n.received.body")),
+        (true, State::Completed) => (say("n.sent"), say("n.sent.body")),
+        (_, State::Failed) => (say("n.failed"), format!("{what} · {peer}. {}", now.message)),
         _ => return,
     };
     let Some(window) = app.get_webview_window(WINDOW) else { return };

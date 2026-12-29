@@ -1,7 +1,8 @@
 // Lista de transferencias. Cada fila se crea una vez y luego solo cambia de
 // contenido: así un botón no desaparece bajo el ratón mientras avanza.
 import { invoke } from "./api.js";
-import { bytes, count, remaining, speed } from "./format.js";
+import { bytes, remaining, speed, withMore } from "./format.js";
+import { percent, t as say } from "./i18n.js";
 export const $ = (sel) => document.querySelector(sel);
 export function icon(name, cls = "icon") {
     const ns = "http://www.w3.org/2000/svg";
@@ -24,8 +25,7 @@ export const ended = (s) => ["completed", "rejected", "cancelled", "failed"].inc
 const rows = new Map();
 export const all = new Map();
 export function titleOf(t) {
-    const extra = t.items_total - 1;
-    return (t.items[0] ?? "") + (extra > 0 ? ` y ${extra} más` : "");
+    return withMore(t.items[0] ?? "", t.items_total - 1);
 }
 function create(t) {
     const root = el("li", "transfer");
@@ -54,35 +54,38 @@ function create(t) {
 }
 function buttonsFor(t) {
     const act = (what) => () => void invoke("act", { id: t.id, what });
-    const cancel = ["Cancelar", "x", act("cancel")];
+    const cancel = [say("b.cancel"), "x", act("cancel")];
     switch (t.state) {
-        case "transferring": return [["Pausar", "pause", act("pause")], cancel];
-        case "paused": return t.paused_here ? [["Reanudar", "play", act("resume")], cancel] : [cancel];
+        case "transferring": return [[say("b.pause"), "pause", act("pause")], cancel];
+        case "paused": return t.paused_here ? [[say("b.resume"), "play", act("resume")], cancel] : [cancel];
         case "completed":
-            return t.sending ? [] : [["Abrir carpeta", null, () => void invoke("open_folder", { id: t.id })]];
+            return t.sending ? [] : [[say("b.open"), null, () => void invoke("open_folder", { id: t.id })]];
         case "failed":
         case "rejected":
         case "cancelled":
-            return t.sending ? [["Reintentar", null, act("retry")]] : [];
+            return t.sending ? [[say("b.retry"), null, act("retry")]] : [];
         default: return [cancel];
     }
 }
 function describe(t) {
     const size = bytes(t.bytes_total);
-    const skipped = t.skipped ? ` · ${count(t.skipped, "omitido", "omitidos")}` : "";
+    const skipped = t.skipped ? ` · ${say("skipped", { n: t.skipped })}` : "";
+    const soFar = say("st.of", { done: bytes(t.bytes_done), total: size });
     switch (t.state) {
-        case "queued": return `En cola · ${size}`;
-        case "connecting": return `Conectando con ${t.peer_name}…`;
+        case "queued": return `${say("st.queued")} · ${size}`;
+        case "connecting": return say("st.connecting", { name: t.peer_name });
         case "asking":
-            return t.sending ? `Esperando a que acepten en ${t.peer_name}${t.known ? "" : ` · código ${t.code}`}` : "Esperando tu respuesta";
+            return t.sending
+                ? say("st.waiting", { name: t.peer_name }) + (t.known ? "" : ` · ${say("st.code", { code: t.code })}`)
+                : say("st.yours");
         case "completed":
-            return `${t.sending ? "Enviado" : "Guardado"} y comprobado · ${count(t.files_done, "archivo", "archivos")} · ${size}${skipped}`;
+            return `${say(t.sending ? "st.sent" : "st.saved")} · ${say("files", { n: t.files_done })} · ${size}${skipped}`;
         case "transferring": {
             const left = t.bytes_total - t.bytes_done;
             const pace = t.speed > 0 ? ` · ${speed(t.speed)} · ${remaining(left / t.speed)}` : "";
-            return `${bytes(t.bytes_done)} de ${size} · faltan ${bytes(left)}${pace}`;
+            return `${soFar} · ${say("st.left", { size: bytes(left) })}${pace}`;
         }
-        case "paused": return `${t.message || "En pausa."} ${bytes(t.bytes_done)} de ${size}`;
+        case "paused": return `${t.message || say("st.paused")} ${soFar}`;
         default: return t.message;
     }
 }
@@ -97,7 +100,7 @@ export function render(t) {
     r.root.className = `transfer${bad ? " bad" : ""}${t.state === "paused" ? " paused" : ""}`;
     r.use.setAttribute("href", `#i-${t.state === "completed" ? "ok" : ended(t.state) ? "x" : t.sending ? "up" : "down"}`);
     r.name.textContent = titleOf(t);
-    r.peer.data = `${t.sending ? " para " : " de "}${t.peer_name}`;
+    r.peer.data = ` ${say(t.sending ? "to" : "from", { name: t.peer_name })}`;
     const moving = ["transferring", "paused", "reconnecting"].includes(t.state);
     const done = t.bytes_total ? t.bytes_done / t.bytes_total : 0;
     r.bar.hidden = !moving;
@@ -110,9 +113,9 @@ export function render(t) {
     r.thin.hidden = !several;
     r.thinFill.style.transform = `scaleX(${part})`;
     r.detail.textContent = several
-        ? `Archivo ${Math.min(t.files_done + 1, t.files_total).toLocaleString("es")} de ${t.files_total.toLocaleString("es")} · ${t.file} · ${Math.floor(part * 100)} %`
+        ? [say("st.file", { n: Math.min(t.files_done + 1, t.files_total), total: t.files_total }), t.file, percent(part)].join(" · ")
         : ended(t.state) && t.failed.length
-            ? t.failed.slice(0, 5).join("\n") + (t.failed.length > 5 ? `\n…y ${t.failed.length - 5} más` : "")
+            ? t.failed.slice(0, 5).join("\n") + (t.failed.length > 5 ? `\n${say("more.list", { n: t.failed.length - 5 })}` : "")
             : "";
     r.detail.style.whiteSpace = "pre-line";
     const list = buttonsFor(t);

@@ -349,13 +349,12 @@ async fn accept_loop(node: Arc<Node>, listener: TcpListener, acceptor: TlsAccept
 impl Host for Node {
     fn emit(&self, view: &View) {
         if view.state.ended() {
-            let extra = view.items_total.saturating_sub(1);
-            let first = view.items.first().cloned().unwrap_or_default();
             let _ = self.store.add_history(HistoryEntry {
                 when: SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_millis() as u64),
                 sent: view.sending,
                 peer: view.peer_name.clone(),
-                title: if extra > 0 { format!("{first} y {extra} más") } else { first },
+                title: view.items.first().cloned().unwrap_or_default(),
+                more: view.items_total.saturating_sub(1),
                 files: view.files_done,
                 bytes: view.bytes_done,
                 state: format!("{:?}", view.state).to_lowercase(),

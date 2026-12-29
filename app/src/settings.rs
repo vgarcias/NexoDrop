@@ -1,6 +1,9 @@
 //! Ajustes, equipos conocidos e historial: tres archivos JSON locales.
 
-use crate::device_identity::{clean_name, computer_name};
+use crate::{
+    device_identity::{clean_name, computer_name},
+    i18n,
+};
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
 use std::{
     collections::HashMap,
@@ -36,6 +39,8 @@ pub enum Theme {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Settings {
+    /// Código de `i18n::languages`.
+    pub language: String,
     pub device_name: String,
     pub download_dir: PathBuf,
     pub confirm: Confirm,
@@ -51,6 +56,7 @@ pub struct Settings {
 impl Default for Settings {
     fn default() -> Self {
         Self {
+            language: i18n::DEFAULT.into(),
             device_name: computer_name(),
             download_dir: PathBuf::new(),
             confirm: Confirm::Always,
@@ -69,6 +75,9 @@ impl Settings {
         if !self.download_dir.is_absolute() {
             self.download_dir = default_dir.into();
         }
+        if !i18n::is_known(&self.language) {
+            self.language = i18n::DEFAULT.into();
+        }
         self.buffer_kb = self.buffer_kb.clamp(64, 4096);
         self
     }
@@ -80,6 +89,9 @@ pub struct HistoryEntry {
     pub sent: bool,
     pub peer: String,
     pub title: String,
+    /// Cuántos elementos más iban con el del título.
+    #[serde(default)]
+    pub more: usize,
     pub files: usize,
     pub bytes: u64,
     pub state: String,

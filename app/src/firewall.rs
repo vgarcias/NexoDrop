@@ -119,7 +119,7 @@ pub fn allow(exe: &Path, include_current: bool) -> windows::core::Result<()> {
         remove_rule(&policy)?;
         let rule: INetFwRule = CoCreateInstance(&NetFwRule, None, CLSCTX_INPROC_SERVER)?;
         rule.SetName(&BSTR::from(RULE))?;
-        rule.SetDescription(&BSTR::from("Permite que NexoDrop reciba archivos de equipos de la misma red local."))?;
+        rule.SetDescription(&BSTR::from("Lets NexoDrop receive files from computers on the same local network."))?;
         rule.SetApplicationName(&BSTR::from(exe.to_string_lossy().as_ref()))?;
         rule.SetProtocol(ANY_PROTOCOL)?;
         rule.SetRemoteAddresses(&BSTR::from("LocalSubnet"))?;

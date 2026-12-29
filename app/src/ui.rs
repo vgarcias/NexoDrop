@@ -4,7 +4,7 @@ use crate::{notifications, screenshot, Args};
 use nexodrop::{
     device_discovery::Peer,
     device_identity::{computer_name, user_name},
-    firewall,
+    firewall, i18n,
     node::{Config, Event, Node, PORT},
     settings::{Duplicates, HistoryEntry, Settings, Theme},
     transfer_engine::{Cmd, State as TransferState, View},
@@ -36,6 +36,8 @@ type Shared<'a> = State<'a, App>;
 
 #[derive(Serialize)]
 struct Init {
+    languages: Vec<(&'static str, &'static str)>,
+    texts: &'static i18n::Texts,
     settings: Settings,
     sharing: bool,
     network: bool,
@@ -48,21 +50,38 @@ struct Init {
 
 #[tauri::command]
 async fn init(app: Shared<'_>) -> Result<Init, ()> {
+    let settings = app.node.settings();
+    let lang = settings.language.clone();
     Ok(Init {
-        settings: app.node.settings(),
+        languages: i18n::languages(),
+        texts: i18n::texts(&lang),
+        settings,
         sharing: app.node.sharing().await,
         network: app.node.network(),
         user: user_name(),
         version: env!("CARGO_PKG_VERSION"),
         peers: app.node.peers().await,
-        transfers: app.node.views(),
+        transfers: app.node.views().into_iter().map(|v| localize(&lang, v)).collect(),
         screenshot: app.args.screenshot.is_some(),
     })
 }
 
+/// Los mensajes del núcleo, en el idioma elegido.
+fn localize(lang: &str, mut v: View) -> View {
+    v.message = i18n::message(lang, &v.message);
+    for line in &mut v.failed {
+        *line = i18n::failed_line(lang, line);
+    }
+    v
+}
+
+fn say(app: &App, message: &str) -> String {
+    i18n::message(&app.node.settings().language, message)
+}
+
 #[tauri::command]
 async fn send_files(app: Shared<'_>, peer: String, paths: Vec<PathBuf>) -> Result<String, String> {
-    app.node.send(&peer, paths).await
+    app.node.send(&peer, paths).await.map_err(|e| say(&app, &e))
 }
 
 #[tauri::command]
@@ -92,7 +111,7 @@ fn forget_ended(app: Shared) {
 #[tauri::command]
 async fn set_sharing(app: Shared<'_>, on: bool) -> Result<(), String> {
     if on {
-        app.node.start().await.map_err(|e| format!("No se ha podido activar: {e}"))
+        app.node.start().await.map_err(|e| say(&app, &format!("No se ha podido activar: {e}")))
     } else {
         app.node.stop().await;
         Ok(())
@@ -101,7 +120,11 @@ async fn set_sharing(app: Shared<'_>, on: bool) -> Result<(), String> {
 
 #[tauri::command]
 async fn save_settings(handle: AppHandle, app: Shared<'_>, settings: Settings) -> Result<Settings, String> {
-    let saved = app.node.set_settings(settings).await.map_err(|e| format!("No se han podido guardar los ajustes: {e}"))?;
+    let saved = app
+        .node
+        .set_settings(settings)
+        .await
+        .map_err(|e| say(&app, &format!("No se han podido guardar los ajustes: {e}")))?;
     if let Some(w) = handle.get_webview_window(WINDOW) {
         let _ = w.set_theme(theme(saved.theme));
     }
@@ -117,20 +140,22 @@ fn theme(t: Theme) -> Option<tauri::Theme> {
 }
 
 #[tauri::command]
-async fn pick(handle: AppHandle, window: tauri::WebviewWindow, folder: bool) -> Vec<PathBuf> {
+async fn pick(handle: AppHandle, app: Shared<'_>, window: tauri::WebviewWindow, folder: bool) -> Result<Vec<PathBuf>, ()> {
+    let title = |key| i18n::text(&app.node.settings().language, key, &[]);
     let dialog = handle.dialog().file().set_parent(&window);
     let picked = if folder {
-        dialog.set_title("Elige las carpetas que quieres enviar").blocking_pick_folders()
+        dialog.set_title(title("pick.folders")).blocking_pick_folders()
     } else {
-        dialog.set_title("Elige los archivos que quieres enviar").blocking_pick_files()
+        dialog.set_title(title("pick.files")).blocking_pick_files()
     };
-    picked.unwrap_or_default().into_iter().filter_map(|p| p.into_path().ok()).collect()
+    Ok(picked.unwrap_or_default().into_iter().filter_map(|p| p.into_path().ok()).collect())
 }
 
 #[tauri::command]
-async fn pick_destination(handle: AppHandle, window: tauri::WebviewWindow) -> Option<PathBuf> {
-    let dialog = handle.dialog().file().set_parent(&window).set_title("Carpeta donde guardar lo que recibes");
-    dialog.blocking_pick_folder()?.into_path().ok()
+async fn pick_destination(handle: AppHandle, app: Shared<'_>, window: tauri::WebviewWindow) -> Result<Option<PathBuf>, ()> {
+    let title = i18n::text(&app.node.settings().language, "pick.dir", &[]);
+    let dialog = handle.dialog().file().set_parent(&window).set_title(title);
+    Ok(dialog.blocking_pick_folder().and_then(|p| p.into_path().ok()))
 }
 
 /// Solo abre la carpeta de una transferencia conocida o la de destino: la
@@ -214,9 +239,15 @@ fn shut_down(handle: &AppHandle) {
 async fn forward(handle: AppHandle, mut events: mpsc::UnboundedReceiver<Event>) {
     let mut last: HashMap<String, TransferState> = HashMap::new();
     while let Some(e) = events.recv().await {
-        if let Event::Transfer(v) = &e {
-            notifications::on_change(&handle, last.insert(v.id.clone(), v.state), v);
-        }
+        let e = match e {
+            Event::Transfer(v) => {
+                let lang = handle.state::<App>().node.settings().language;
+                let v = localize(&lang, *v);
+                notifications::on_change(&handle, &lang, last.insert(v.id.clone(), v.state), &v);
+                Event::Transfer(Box::new(v))
+            }
+            other => other,
+        };
         let _ = handle.emit("node", &e);
     }
 }
@@ -265,7 +296,7 @@ fn has_webview() -> bool {
     unsafe {
         MessageBoxW(
             None,
-            w!("A este Windows le falta un componente de Microsoft llamado «WebView2 Runtime».\n\nInstala NexoDrop con su instalador, que lo añade, o descarga WebView2 desde la web de Microsoft y vuelve a abrir NexoDrop."),
+            w!("This Windows is missing a Microsoft component called “WebView2 Runtime”.\n\nInstall NexoDrop with its installer, which adds it, or download WebView2 from the Microsoft website and open NexoDrop again.\n\n—\n\nA este Windows le falta un componente de Microsoft llamado «WebView2 Runtime».\n\nInstala NexoDrop con su instalador, que lo añade, o descarga WebView2 desde la web de Microsoft y vuelve a abrir NexoDrop."),
             w!("NexoDrop"),
             MB_ICONINFORMATION,
         );

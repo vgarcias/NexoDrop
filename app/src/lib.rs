@@ -6,6 +6,7 @@ pub mod device_discovery;
 pub mod device_identity;
 pub mod file_manager;
 pub mod firewall;
+pub mod i18n;
 pub mod integrity;
 pub mod network_monitor;
 pub mod node;

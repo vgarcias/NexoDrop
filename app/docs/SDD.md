@@ -129,6 +129,13 @@ continúa sin preguntar si el certificado y la lista de archivos son idénticos 
 | `windows` | Firewall, espacio en disco y aviso de cambio de red del propio sistema |
 | Complementos oficiales de Tauri: diálogos, notificaciones, instancia única | Funciones nativas sin código propio |
 
+### Idiomas
+
+Un archivo por idioma en `locales/`, incrustado en el programa y común a la ventana y a los
+avisos de Windows (`i18n`). El núcleo y el protocolo siguen hablando en español y cada equipo
+traduce al suyo justo antes de mostrar: dos equipos con idiomas distintos se entienden, y
+también con la versión 1.1.0. Un mensaje nuevo del núcleo necesita su clave `core.*` en todos los archivos.
+
 ## 8. Riesgos
 
 | Riesgo | Respuesta |

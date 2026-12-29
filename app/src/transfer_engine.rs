@@ -217,7 +217,7 @@ impl Transfer {
             id: offer.transfer_id.clone(),
             sending: false,
             peer_id: link.peer_id.clone(),
-            peer_name: clean_name(&offer.name, "Equipo sin nombre"),
+            peer_name: clean_name(&offer.name, "PC"),
             peer_user: clean_name(&offer.user, ""),
             known,
             code: link.code.clone(),

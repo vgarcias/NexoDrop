@@ -98,13 +98,15 @@ let failed = false;
 try {
   // En un solo equipo el primero se queda el puerto fijo y el segundo lo busca
   // allí, así que el orden importa. Entre dos PC cada uno tiene el suyo.
-  wins.push(new Win("PORTÁTIL", 9321, { theme: "light" }));
+  wins.push(new Win("PORTÁTIL", 9321, { theme: "light", language: "es" }));
   const a = await wins[0].open();
   wins.push(new Win("SALA", 9322, { theme: "dark" }));
   const b = await wins[1].open();
   const t0 = Date.now();
   await until("se ven", async () => (await a.text(".device")).includes("SALA") && (await b.text(".device")).includes("PORTÁTIL"));
   check(true, `Se encuentran solos (${Date.now() - t0} ms tras cargar)`);
+  // Uno en español y el otro sin idioma elegido: cada uno lo ve todo en el suyo.
+  check((await b.text("#devices-title")) === "Nearby computers" && (await a.text("#devices-title")) === "Equipos cercanos", "Inglés por omisión; español si se elige");
   await a.shot("1-listo");
 
   const out = join(root, "salida");
@@ -129,12 +131,12 @@ try {
   check(readFileSync(join(b.dir, "Recibidos", "Presupuesto.xlsx"), "utf8") === "viejo", "Nada se escribe antes de aceptar");
   await b.click("#ask-yes");
   await a.click('[aria-label="Pausar"]');
-  await until("pausa en ambos", async () => (await b.text("#transfers")).includes("En pausa en el otro equipo"));
+  await until("pausa en ambos", async () => (await b.text("#transfers")).includes("Paused on the other computer"));
   check(true, "Pausar se refleja en el otro equipo");
   await a.click('[aria-label="Reanudar"]');
   await until("progreso", () => a.js(`/MB\\/s/.test(document.querySelector('#transfers').innerText)`), 6000).catch(() => {});
   await a.shot("4-enviando", 0);
-  for (const w of [a, b]) await until("terminado", async () => (await w.text("#transfers")).includes("comprobado"), 40000);
+  for (const w of [a, b]) await until("terminado", async () => /comprobado|verified/.test(await w.text("#transfers")), 40000);
   const got = join(b.dir, "Recibidos");
   check(readFileSync(join(got, "Fotos", "vídeo largo.mp4")).equals(big) && existsSync(join(got, "Fotos", "2024", "playa 11.jpg")), "La carpeta llega idéntica");
   check(readFileSync(join(got, "Presupuesto.xlsx"), "utf8") === "viejo" && readFileSync(join(got, "Presupuesto (2).xlsx"), "utf8") === "nuevo", "El duplicado conserva ambos");
@@ -144,7 +146,7 @@ try {
   await until("solicitud inversa", () => a.js(`document.querySelector('#ask').open`));
   check(await a.js(`document.querySelector('#ask-code-box').hidden`), "Equipo ya conocido: sin código");
   await a.click("#ask-no");
-  await until("rechazo", async () => (await b.text("#transfers")).includes("rechazado"));
+  await until("rechazo", async () => (await b.text("#transfers")).includes("The other computer declined"));
   check(true, "Rechazar avisa al otro lado");
   await a.click("#open-history");
   await a.shot("6-historial");
@@ -155,7 +157,40 @@ try {
   await b.click("#settings [data-close]");
   await until("nombre nuevo", async () => (await a.text("#devices")).includes("DESPACHO"));
   check(true, "Cambiar el nombre se ve en el otro equipo");
+
+  // Todos los idiomas, en la ventana más estrecha y con transferencias a la vista.
   await a.size(380, 640);
+  const codes = await a.js(`[...document.querySelectorAll('#s-language option')].map((o) => o.value)`);
+  check(codes.length === 10 && codes[0] === "en", `Idiomas: ${codes.join(", ")}`);
+  const choose = async (code) => {
+    if (!(await a.js(`document.querySelector('#settings').open`))) await a.click("#open-settings");
+    await a.js(`(() => { const s = document.querySelector('#s-language'); s.value = ${JSON.stringify(code)}; s.dispatchEvent(new Event('change')); })()`);
+    await until(`ajustes en ${code}`, () => a.js(`document.documentElement.lang === ${JSON.stringify(code)} && document.querySelector('#settings').open`));
+  };
+  // Nada sin traducir, y nada que se salga de la ventana.
+  const problems = () => a.js(`(async () => {
+    await Promise.all(document.getAnimations().filter((x) => x.effect.getTiming().iterations !== Infinity).map((x) => x.finished.catch(() => {})));
+    const bad = document.body.innerText.match(/\\b(st|ask|set|drop|hist|core|find|help|res|dup|theme|status|b)\\.[a-z_0-9]+|\\{\\w+\\}/g) ?? [];
+    for (const e of document.querySelectorAll('header, main, main *, dialog[open], dialog[open] *')) {
+      const r = e.getBoundingClientRect();
+      if (r.width && (r.right > innerWidth + 1 || r.left < -1)) bad.push(e.tagName + '#' + e.id + ' ' + e.textContent.slice(0, 30));
+      if (e.tagName === 'BUTTON' && e.scrollWidth > e.clientWidth + 1) bad.push('botón ' + e.textContent);
+    }
+    return bad; })()`);
+  const titles = new Set();
+  for (const code of [...codes.filter((c) => c !== "es"), "es"]) {
+    await choose(code);
+    const bad = await problems();
+    await a.shot(`idioma-${code}-ajustes`, 250);
+    await a.click("#settings [data-close]");
+    bad.push(...(await problems()));
+    await a.shot(`idioma-${code}`, 100);
+    titles.add(await a.text("#devices-title"));
+    if (bad.length) throw new Error(`${code}: ${bad.join(" | ")}`);
+    if ((await a.js("document.documentElement.dir")) !== (code === "ar" ? "rtl" : "ltr")) throw new Error(`${code}: dirección`);
+    if (JSON.parse(readFileSync(join(a.dir, "settings.json"), "utf8")).language !== code) throw new Error(`${code}: no se guarda`);
+  }
+  check(titles.size === codes.length, "Los 10 idiomas: completos, sin desbordes y guardados");
   await a.shot("8-estrecha");
 
   // Cerrar una mientras envía: pregunta, y al confirmar no queda nada.
@@ -169,6 +204,9 @@ try {
   await until("desaparece", async () => !(await a.text("#devices")).includes("DESPACHO"));
   check(!(await a.js(`document.querySelector('#ask').open`)), "Su tarjeta y su solicitud desaparecen");
   await a.shot("9-sin-equipos");
+  await a.drag("drop", "#drop", [join(out, "Presupuesto.xlsx")]);
+  await choose("en");
+  check((await a.text("#drop-title")) === "Presupuesto.xlsx", "Cambiar de idioma conserva lo que estaba por enviar");
   for (const w of [a, b]) check(!w.errors.length, `${w.name}: sin errores en la interfaz ${w.errors.join("; ")}`);
   a.js(`__TAURI__.core.invoke('close_now')`).catch(() => {});
   await Promise.race([a.exited, wait(9000)]);

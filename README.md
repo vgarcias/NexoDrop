@@ -1,69 +1,82 @@
 <p align="center">
-  <img src="app/icons/128x128@2x.png" alt="Logo de NexoDrop" width="128">
+  <img src="app/icons/128x128@2x.png" alt="NexoDrop logo" width="128">
 </p>
 
 <h1 align="center">NexoDrop</h1>
 
 <p align="center">
-  Envía archivos y carpetas entre equipos Windows de la misma red local.<br>
-  Sin cuentas, sin nube y sin servidores.
+  Send files and folders between Windows computers on the same local network.<br>
+  No accounts, no cloud, no servers.
 </p>
 
 <p align="center">
-  <a href="https://github.com/vgarcias/NexoDrop/releases/latest"><strong>Descargar NexoDrop</strong></a>
+  <a href="https://github.com/vgarcias/NexoDrop/releases/latest"><strong>Download NexoDrop</strong></a>
 </p>
 
-## Cómo se usa
+<p align="center"><strong>English</strong> · <a href="README.es.md">Español</a></p>
 
-1. Abre NexoDrop en los dos equipos. Aparecerán solos en unos segundos.
-2. Arrastra archivos o carpetas a la ventana y elige el equipo de destino.
-3. Acepta en el otro equipo. Lo recibido se guarda en `Descargas\NexoDrop`.
+## How to use it
 
-## Descarga
+1. Open NexoDrop on both computers. They find each other in a few seconds.
+2. Drag files or folders onto the window and choose the destination computer.
+3. Accept on the other computer. Received files are saved in `Downloads\NexoDrop`.
 
-Para Windows 10 y 11 de 64 bits. Está en la [última versión publicada](https://github.com/vgarcias/NexoDrop/releases/latest):
+## Download
 
-| Archivo | Para qué sirve |
+For 64-bit Windows 10 and 11. Get it from the [latest release](https://github.com/vgarcias/NexoDrop/releases/latest):
+
+| File | What it is for |
 |---|---|
-| `NexoDrop_…_instalador.exe` | Se instala en el equipo y configura el firewall. Pide permiso de administrador. |
-| `NexoDrop_…_portable.zip` | No se instala. Descomprímelo en una carpeta o un USB y abre `NexoDrop.exe`. |
+| `NexoDrop_…_instalador.exe` | Installer. Installs the program and sets up the firewall. Asks for administrator permission. |
+| `NexoDrop_…_portable.zip` | No installation. Unzip it to a folder or a USB drive and open `NexoDrop.exe`. |
 
-El programa no lleva firma digital, así que Windows avisará de que el editor es
-desconocido. Para continuar, pulsa **Más información → Ejecutar de todas formas**.
+The program is not digitally signed, so Windows will warn that the publisher is
+unknown. To continue, click **More info → Run anyway**.
 
-Más detalles en la [guía de instalación](app/docs/INSTALACION.md).
+More details in the [installation guide](app/docs/INSTALACION.md) (in Spanish).
 
-## Qué ofrece
+## Features
 
-- Envío de archivos y carpetas completas, en ambos sentidos a la vez.
-- Pausa, cancelación y reanudación si se corta la red.
-- Comprobación de cada archivo con SHA-256 al recibirlo.
-- Elección ante archivos repetidos: conservar ambos, reemplazar u omitir.
-- Historial, notificaciones y tema claro u oscuro.
-- Nada en segundo plano: al cerrar la ventana, se cierra del todo.
+- Send files and whole folders, in both directions at once.
+- Pause, cancel, and resume if the network drops.
+- Every file is checked with SHA-256 when it arrives.
+- Choose what to do with duplicate files: keep both, replace or skip.
+- History, notifications, and light or dark theme.
+- Ten languages, switched instantly.
+- Nothing in the background: when you close the window, it closes completely.
 
-## Privacidad y seguridad
+## Languages
 
-- Los archivos van directamente de un equipo a otro, cifrados con TLS 1.3.
-- Por defecto, cada envío necesita tu aprobación.
-- La primera vez con un equipo, ambas pantallas muestran un código de 6 cifras para confirmar que es el correcto.
-- Solo se aceptan conexiones de la red local.
-- Nadie puede ver ni pedir tus archivos: el protocolo solo permite ofrecer envíos.
+NexoDrop opens in English. To change it, click **Settings** (top right) and
+choose from **Language**, the first setting.
 
-El modelo de seguridad completo está en el [documento de diseño](app/docs/SDD.md#6-modelo-de-seguridad).
+English · Español · 简体中文 · हिन्दी · العربية · Português (Brasil) · Français · Русский · Deutsch · 日本語
 
-## Si no aparece el otro equipo
+Each computer can use a different language. The texts are in
+[`app/locales`](app/locales), one file per language: corrections are welcome.
 
-- Comprueba que NexoDrop está abierto y visible en los dos.
-- Conéctalos al mismo router. Las redes de invitados suelen aislar los equipos.
-- Si aparece un aviso del firewall, pulsa **Permitir**.
-- Desactiva la VPN un momento.
+## Privacy and security
 
-Los equipos que están en subredes distintas no se descubren entre sí.
+- Files go directly from one computer to the other, encrypted with TLS 1.3.
+- By default, every transfer needs your approval.
+- The first time you use a computer, both screens show a 6-digit code to confirm it is the right one.
+- Only connections from the local network are accepted.
+- Nobody can see or request your files: the protocol only allows offering transfers.
 
-## Compilar desde el código
+The full security model is in the [design document](app/docs/SDD.md#6-modelo-de-seguridad) (in Spanish).
 
-Necesitas Windows, [Rust](https://rustup.rs) y [Node.js](https://nodejs.org).
+## If the other computer does not appear
+
+- Check that NexoDrop is open and visible on both.
+- Connect them to the same router. Guest networks usually isolate computers.
+- If a firewall notice appears, click **Allow**.
+- Turn off your VPN for a moment.
+
+Computers on different subnets cannot find each other.
+
+## Build from source
+
+You need Windows, [Rust](https://rustup.rs) and [Node.js](https://nodejs.org).
 
 ```powershell
 cd app
@@ -71,11 +84,11 @@ npm install
 npm run entrega
 ```
 
-El instalador y el ZIP quedan en `app/entrega/`. Para ejecutar las pruebas, usa
-`cargo test`; el resto está en [PRUEBAS.md](app/docs/PRUEBAS.md).
+The installer and the ZIP are left in `app/entrega/`. To run the tests, use
+`cargo test`; the rest are in [PRUEBAS.md](app/docs/PRUEBAS.md) (in Spanish).
 
-Hecho con [Tauri 2](https://tauri.app), Rust y TypeScript.
+Made with [Tauri 2](https://tauri.app), Rust and TypeScript.
 
-## Licencia
+## License
 
 [MIT](LICENSE)

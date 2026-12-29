@@ -90,7 +90,7 @@ impl Shared {
         if id == self.me.id || !valid_id(id) || port == 0 || addrs.is_empty() {
             return;
         }
-        let peer = Peer { id: id.into(), name: clean_name(name, "Equipo sin nombre"), user: clean_name(user, "") };
+        let peer = Peer { id: id.into(), name: clean_name(name, "PC"), user: clean_name(user, "") };
         let mut peers = self.peers.lock().unwrap();
         if !peers.contains_key(id) && peers.len() >= MAX_PEERS {
             return;
