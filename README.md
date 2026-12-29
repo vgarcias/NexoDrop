@@ -33,7 +33,8 @@ For 64-bit Windows 10 and 11. Get it from the [latest release](https://github.co
 The program is not digitally signed, so Windows will warn that the publisher is
 unknown. To continue, click **More info → Run anyway**.
 
-More details in the [installation guide](app/docs/INSTALACION.md) (in Spanish).
+If something else gets in the way, see [Installation problems](#installation-problems).
+The rest is in the [installation guide](app/docs/INSTALACION.md) (in Spanish).
 
 ## Features
 
@@ -64,6 +65,43 @@ Each computer can use a different language. The texts are in
 - Nobody can see or request your files: the protocol only allows offering transfers.
 
 The full security model is in the [design document](app/docs/SDD.md#6-modelo-de-seguridad) (in Spanish).
+
+## Installation problems
+
+NexoDrop is not digitally signed, and Windows distrusts new unsigned programs.
+Almost all of these warnings come from that. Only bypass them for files
+downloaded from this repository's [releases page](https://github.com/vgarcias/NexoDrop/releases).
+
+- **The browser does not keep the download.** In Edge, open **Downloads**, click
+  **···** next to the file and choose **Keep → Show more → Keep anyway**.
+- **"Windows protected your PC".** Click **More info → Run anyway**.
+- **Smart App Control blocks the program.** This Windows 11 protection does not
+  let unsigned programs open and allows no exceptions, so NexoDrop does not work
+  while it is on. You can turn it off in **Windows Security → App & browser
+  control**, but that affects every program, and on some computers it cannot be
+  turned back on without resetting Windows. Weigh that up first.
+- **The antivirus deletes or blocks the file.** Version 1.2.0 gave a false
+  positive in Microsoft Defender (`Trojan:Win32/Bearfoos.A!ml`): use 1.2.1 or
+  later. If it happens with a newer version, do not turn off your antivirus:
+  [open an issue](https://github.com/vgarcias/NexoDrop/issues) with the name of
+  the detection.
+- **You do not have an administrator account.** The installer needs one. Use the
+  portable version, which is not installed.
+- **WebView2 is missing.** Windows 11 includes it; some Windows 10 computers do
+  not. The installer downloads it, so in that case it needs an Internet
+  connection. The portable version shows a notice and does not open: install
+  WebView2 from the [Microsoft website](https://developer.microsoft.com/microsoft-edge/webview2/).
+- **The portable version does not keep its settings in its own folder.** Unzip
+  the whole ZIP before opening `NexoDrop.exe`, do not delete `portable.txt`, and
+  use a folder you can write to.
+- **Windows asks about the firewall when you open the portable version.** Allow
+  access on private networks; otherwise other computers cannot send you files.
+  It will ask again if you move the folder.
+- **"This app can't run on your PC".** NexoDrop only works on 64-bit Windows 10
+  and 11.
+
+On a computer managed by a company, some of these options may be missing: ask
+whoever manages it.
 
 ## If the other computer does not appear
 
