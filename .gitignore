@@ -1,0 +1,48 @@
+# Sesiones y registros de herramientas de IA: pueden contener datos privados
+.claude/
+agent-session.jsonl
+build-activity.log
+feed.json
+usage.json
+craft.json
+/capture/
+/checks/
+/inbox/
+/investigation.cany/
+/pinned/
+/reference/
+
+# Credenciales, claves y configuración local
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.pfx
+*.p12
+.npmrc
+
+# Datos de NexoDrop en modo portable (identidad y ajustes del equipo)
+Datos/
+
+# Compilación, dependencias y entregables
+target/
+node_modules/
+/app/gen/
+/app/shots/
+/app/entrega/
+*.tsbuildinfo
+
+# Registros y temporales
+*.log
+*.tmp
+*.bak
+
+# Editores y sistema operativo
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+Desktop.ini
+.DS_Store
