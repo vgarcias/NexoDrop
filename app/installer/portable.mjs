@@ -1,6 +1,7 @@
 // Reúne en entrega/ el instalador y la versión portable (ZIP).
 import { execFileSync } from "node:child_process";
-import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
 
 const { version } = JSON.parse(readFileSync("tauri.conf.json", "utf8"));
 const work = "target/portable";
@@ -40,4 +41,22 @@ text("LEEME.txt", [
 const zip = `entrega/NexoDrop_${version}_portable.zip`;
 rmSync(zip, { force: true });
 execFileSync("C:/Windows/System32/tar.exe", ["-a", "-c", "-f", zip, "-C", work, "NexoDrop"]);
-copyFileSync(`target/release/bundle/nsis/NexoDrop_${version}_x64-setup.exe`, `entrega/NexoDrop_${version}_instalador.exe`);
+const installer = `entrega/NexoDrop_${version}_instalador.exe`;
+copyFileSync(`target/release/bundle/nsis/NexoDrop_${version}_x64-setup.exe`, installer);
+
+// Un falso positivo de Defender borraría el programa en el PC de quien lo
+// descarga: se analiza aquí, sin aplicar ninguna acción, antes de publicar.
+const defender = `${process.env.ProgramFiles}/Windows Defender/MpCmdRun.exe`;
+if (existsSync(defender)) {
+  for (const file of [zip, installer]) {
+    try {
+      execFileSync(defender, ["-Scan", "-ScanType", "3", "-File", resolve(file), "-DisableRemediation"], { stdio: "pipe" });
+    } catch (e) {
+      console.error(`\nDefender marca ${file}. No lo publiques.\n${e.stdout ?? e.message}`);
+      process.exit(1);
+    }
+  }
+  console.log("Defender: sin amenazas en el instalador ni en el ZIP.");
+} else {
+  console.warn("No se ha encontrado Defender: analiza los archivos de entrega/ antes de publicar.");
+}

@@ -41,7 +41,7 @@
   "eta.s": "还需 {s} 秒", "eta.min": "还需 {m} 分钟", "eta.h": "还需 {h} 小时 {m} 分钟",
   "fw.public": "Windows 将此网络视为公用网络，防火墙阻止他人向你发送文件。仅在信任此网络时才允许。",
   "fw.blocked": "Windows 防火墙阻止其他电脑向你发送文件。",
-  "fw.denied": "Windows 未授予权限。你可以发送，但可能无法接收。",
+  "fw.steps": "在 Windows 窗口中点击“更改设置”，为此网络勾选 NexoDrop，然后点击“确定”。",
   "busy": "请等待传输完成，或先取消传输。",
   "n.ask": "{name} 想向你发送内容", "n.ask.body": "{what}。打开 NexoDrop 以接受或拒绝。",
   "n.received": "已收到文件", "n.received.body": "来自 {name} 的 {what} 已校验并保存。",

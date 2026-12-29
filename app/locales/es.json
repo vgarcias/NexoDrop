@@ -41,7 +41,7 @@
   "eta.s": "quedan {s} s", "eta.min": "quedan {m} min", "eta.h": "quedan {h} h {m} min",
   "fw.public": "Windows trata esta red como pública y su firewall impide que te envíen archivos. Permítelo solo si confías en esta red.",
   "fw.blocked": "El firewall de Windows impide que otros equipos te envíen archivos.",
-  "fw.denied": "Windows no ha dado permiso. Podrás enviar, pero quizá no recibir.",
+  "fw.steps": "En la ventana de Windows, pulsa «Cambiar la configuración», marca NexoDrop para esta red y acepta.",
   "busy": "Espera a que termine la transferencia o cancélala antes.",
   "n.ask": "{name} quiere enviarte algo", "n.ask.body": "{what}. Abre NexoDrop para aceptar o rechazar.",
   "n.received": "Archivos recibidos", "n.received.body": "{what} de {name}, comprobado y guardado.",

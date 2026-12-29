@@ -1,28 +1,20 @@
-//! Firewall de Windows: saber si deja pasar a NexoDrop y, con permiso de
-//! administrador, crear una regla limitada a la red local.
+//! Firewall de Windows, solo de lectura: saber si deja pasar a NexoDrop. La
+//! regla la crea el instalador (installer/hooks.nsh) o la propia persona.
 
 use serde::Serialize;
 use std::path::Path;
 use windows::{
-    core::{w, Interface, BSTR, PCWSTR},
+    core::Interface,
     Win32::{
-        Foundation::{CloseHandle, VARIANT_FALSE, VARIANT_TRUE},
+        Foundation::VARIANT_TRUE,
         NetworkManagement::WindowsFirewall::*,
         System::{
             Com::{CoCreateInstance, CoInitializeEx, CoUninitialize, IDispatch, CLSCTX_INPROC_SERVER, COINIT_APARTMENTTHREADED},
             Ole::IEnumVARIANT,
-            Threading::{GetExitCodeProcess, WaitForSingleObject, INFINITE},
             Variant::VARIANT,
-        },
-        UI::{
-            Shell::{ShellExecuteExW, SEE_MASK_NOCLOSEPROCESS, SHELLEXECUTEINFOW},
-            WindowsAndMessaging::SW_HIDE,
         },
     },
 };
-
-const RULE: &str = "NexoDrop (red local)";
-const ANY_PROTOCOL: i32 = 256;
 
 #[derive(Clone, Copy, Debug, Serialize)]
 pub struct Status {
@@ -97,80 +89,13 @@ pub fn status(exe: &Path) -> windows::core::Result<Status> {
     }
 }
 
-/// Requiere administrador. `include_current`: también en la red actual aunque
-/// Windows la considere pública (la persona lo ha pedido con el botón).
-pub fn allow(exe: &Path, include_current: bool) -> windows::core::Result<()> {
-    let _com = Com::new();
-    let policy = policy()?;
-    let mut profiles = NET_FW_PROFILE2_DOMAIN.0 | NET_FW_PROFILE2_PRIVATE.0;
-    // SAFETY: llamadas COM simples sobre objetos válidos.
-    unsafe {
-        if include_current {
-            profiles |= policy.CurrentProfileTypes()?;
-        }
-        for r in rules_for(&policy, exe)? {
-            if r.Action()? == NET_FW_ACTION_BLOCK {
-                // La crea Windows si alguien cierra su aviso sin permitir.
-                r.SetEnabled(VARIANT_FALSE)?;
-            } else if r.Name()?.to_string() == RULE {
-                profiles |= r.Profiles()?;
-            }
-        }
-        remove_rule(&policy)?;
-        let rule: INetFwRule = CoCreateInstance(&NetFwRule, None, CLSCTX_INPROC_SERVER)?;
-        rule.SetName(&BSTR::from(RULE))?;
-        rule.SetDescription(&BSTR::from("Lets NexoDrop receive files from computers on the same local network."))?;
-        rule.SetApplicationName(&BSTR::from(exe.to_string_lossy().as_ref()))?;
-        rule.SetProtocol(ANY_PROTOCOL)?;
-        rule.SetRemoteAddresses(&BSTR::from("LocalSubnet"))?;
-        rule.SetDirection(NET_FW_RULE_DIR_IN)?;
-        rule.SetProfiles(profiles)?;
-        rule.SetAction(NET_FW_ACTION_ALLOW)?;
-        rule.SetEnabled(VARIANT_TRUE)?;
-        policy.Rules()?.Add(&rule)
-    }
-}
-
-unsafe fn remove_rule(policy: &INetFwPolicy2) -> windows::core::Result<()> {
-    let (rules, name) = (policy.Rules()?, BSTR::from(RULE));
-    for _ in 0..16 {
-        if rules.Item(&name).is_err() {
-            break;
-        }
-        rules.Remove(&name)?;
-    }
-    Ok(())
-}
-
-pub fn remove() -> windows::core::Result<()> {
-    let _com = Com::new();
-    // SAFETY: COM inicializado en este hilo.
-    unsafe { remove_rule(&policy()?) }
-}
-
-/// Vuelve a abrir este mismo programa como administrador solo para crear la
-/// regla. Windows muestra su aviso habitual; si se rechaza, devuelve `false`.
-pub fn ask_to_allow(exe: &Path) -> bool {
-    let _com = Com::new();
-    let file: Vec<u16> = exe.to_string_lossy().encode_utf16().chain([0]).collect();
-    let mut info = SHELLEXECUTEINFOW {
-        cbSize: std::mem::size_of::<SHELLEXECUTEINFOW>() as u32,
-        fMask: SEE_MASK_NOCLOSEPROCESS,
-        lpVerb: w!("runas"),
-        lpFile: PCWSTR(file.as_ptr()),
-        lpParameters: w!("--firewall-allow-current"),
-        nShow: SW_HIDE.0,
-        ..Default::default()
-    };
-    // SAFETY: las cadenas viven hasta el final y el proceso se cierra una vez.
-    unsafe {
-        if ShellExecuteExW(&mut info).is_err() || info.hProcess.is_invalid() {
-            return false;
-        }
-        WaitForSingleObject(info.hProcess, INFINITE);
-        let mut code = 1u32;
-        let _ = GetExitCodeProcess(info.hProcess, &mut code);
-        let _ = CloseHandle(info.hProcess);
-        code == 0
-    }
+/// Abre la página de Windows «Permitir que las aplicaciones se comuniquen a
+/// través del firewall». El permiso lo da la persona allí: NexoDrop nunca
+/// cambia el firewall ni se ejecuta como administrador.
+pub fn open_settings() -> bool {
+    let root = std::env::var_os("SystemRoot").unwrap_or_else(|| "C:\\Windows".into());
+    std::process::Command::new(Path::new(&root).join("System32").join("control.exe"))
+        .args(["/name", "Microsoft.WindowsFirewall", "/page", "pageConfigureApps"])
+        .spawn()
+        .is_ok()
 }

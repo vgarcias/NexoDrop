@@ -41,7 +41,7 @@
   "eta.s": "{s} s restantes", "eta.min": "{m} min restantes", "eta.h": "{h} h {m} min restantes",
   "fw.public": "Windows considère ce réseau comme public et son pare-feu empêche qu'on vous envoie des fichiers. Autorisez-le seulement si vous faites confiance à ce réseau.",
   "fw.blocked": "Le pare-feu Windows empêche les autres ordinateurs de vous envoyer des fichiers.",
-  "fw.denied": "Windows n'a pas donné l'autorisation. Vous pourrez envoyer, mais peut-être pas recevoir.",
+  "fw.steps": "Dans la fenêtre de Windows, cliquez sur « Modifier les paramètres », cochez NexoDrop pour ce réseau, puis validez avec OK.",
   "busy": "Attendez la fin du transfert ou annulez-le d'abord.",
   "n.ask": "{name} veut vous envoyer quelque chose", "n.ask.body": "{what}. Ouvrez NexoDrop pour accepter ou refuser.",
   "n.received": "Fichiers reçus", "n.received.body": "{what} de {name}, vérifié et enregistré.",

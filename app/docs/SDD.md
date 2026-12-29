@@ -15,7 +15,7 @@ servicio residente: si la ventana está cerrada, no existe ningún proceso ni so
 | «El receptor debe aprobar cada solicitud» y ajuste «Confirmación de recepción» | Un ajuste que la desactive contradice la regla | Por defecto se pregunta siempre. El ajuste solo permite omitir la pregunta a equipos **ya aceptados antes**, reconocidos por su certificado |
 | «Eliminar temporales ante errores» y «Reanudar / recuperarse de desconexiones» | Borrar impide reanudar | Cancelación, error de integridad y cierre: se borran al momento. Corte de red: se conservan 10 minutos para continuar y luego se borran |
 | «Evitar escaneos constantes» y «eliminar equipos desconectados» | Hay que saber si siguen ahí | Nunca se recorre la red. Solo se envía un paquete UDP mínimo cada 10 s a los equipos **ya visibles** |
-| «Redes privadas de Windows» y sencillez | Muchos PC domésticos tienen la red marcada como pública | El instalador abre el firewall solo en redes privadas y de dominio. En una red pública la aplicación lo explica y ofrece un botón que pide permiso de administrador |
+| «Redes privadas de Windows» y sencillez | Muchos PC domésticos tienen la red marcada como pública | El instalador abre el firewall solo en redes privadas y de dominio. En una red pública la aplicación lo explica y ofrece un botón que abre la página del firewall de Windows. El programa nunca se eleva ni cambia el firewall |
 
 ## 3. Arquitectura
 
@@ -140,7 +140,8 @@ también con la versión 1.1.0. Un mensaje nuevo del núcleo necesita su clave `
 
 | Riesgo | Respuesta |
 |---|---|
-| Firewall o red pública | Detección, explicación y botón «Permitir» |
+| Firewall o red pública | Detección, explicación y botón «Permitir», que abre la página de Windows |
+| Falso positivo del antivirus | Sin elevación ni cambios de firewall en el programa, datos de versión completos, análisis con Defender antes de publicar. La solución de fondo es la firma digital |
 | Router con aislamiento de clientes | No se puede evitar por software; se explica |
 | Subredes distintas | mDNS y difusión no cruzan routers: limitación documentada |
 | Sin certificado de firma | Windows SmartScreen avisará al instalar |

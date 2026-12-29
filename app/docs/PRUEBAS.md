@@ -9,6 +9,17 @@
 | `node tests/portable.mjs` | La versión portable: se abre, guarda los datos a su lado y se cierra |
 | `cargo test --test red_real -- --ignored` | mDNS por la tarjeta de red real y lectura del firewall |
 
+## Antes de publicar
+
+`npm run entrega` se detiene con un error si ocurre alguna de estas dos cosas:
+
+- El ejecutable contiene la ruta de la carpeta de usuario de quien compila
+  (`installer/build.mjs` la sustituye por `~` con `--remap-path-prefix`).
+- Defender marca el instalador o el ZIP (`installer/portable.mjs`).
+
+Para analizar un archivo a mano, sin que Defender lo borre:
+`& "$env:ProgramFiles\Windows Defender\MpCmdRun.exe" -Scan -ScanType 3 -File "<ruta completa>" -DisableRemediation`
+
 ## Pendientes: necesitan dos PC
 
 - [ ] Instalar en ambos; se ven en pocos segundos.

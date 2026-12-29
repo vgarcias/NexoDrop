@@ -181,10 +181,12 @@ async function checkFirewall(): Promise<void> {
 }
 
 $("#notice-action").onclick = async () => {
-  const ok = await invoke<boolean>("allow_firewall");
-  await checkFirewall();
-  if (!ok) toast(t("fw.denied"));
+  if (await invoke<boolean>("open_firewall")) toast(t("fw.steps"));
 };
+// Al volver de la ventana de Windows, el aviso desaparece si ya está permitido.
+window.addEventListener("focus", () => {
+  if (!$("#notice").hidden) void checkFirewall();
+});
 
 $<HTMLInputElement>("#sharing").onchange = async (e) => {
   const box = e.target as HTMLInputElement;

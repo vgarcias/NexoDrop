@@ -1,11 +1,11 @@
 {
   "name": "nexodrop-ui",
   "private": true,
-  "version": "1.2.0",
+  "version": "1.2.1",
   "license": "MIT",
   "scripts": {
     "ui": "tsc -p ui/tsconfig.json",
-    "installer": "npm run ui && tauri build --bundles nsis",
+    "installer": "npm run ui && node installer/build.mjs",
     "entrega": "npm run installer && node installer/portable.mjs"
   },
   "devDependencies": {

@@ -24,8 +24,17 @@ Los ajustes se guardan al lado, en `Datos`, separados por equipo. No borres
 permiso para el firewall. Necesita WebView2, incluido en Windows 11 y en casi
 todos los Windows 10.
 
+## Si el antivirus lo bloquea
+
+La versión 1.2.0 portable podía dar un falso positivo (`Bearfoos.A!ml`); usa la
+1.2.1 o posterior. No desactives el antivirus. Si vuelve a ocurrir, envía el
+archivo a https://www.microsoft.com/wdsi/filesubmission como «Software developer»
+e indica que es una detección incorrecta. Firmar el programa con un certificado
+de firma de código es lo que más reduce estos avisos.
+
 ## Crear el instalador y la versión portable
 
 Hacen falta Rust y Node. En la carpeta del proyecto: `npm install` y `npm run entrega` (los deja en `entrega/`).
+Publica solo lo que salga de `npm run entrega`: quita del ejecutable las rutas personales y lo analiza con Defender.
 Para firmarlo, añade el certificado en `bundle.windows.certificateThumbprint` de `tauri.conf.json`.
 `cargo build` por sí solo basta para la aplicación; tras cambiar TypeScript, `npm run ui` antes.

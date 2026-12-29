@@ -41,7 +41,7 @@
   "eta.s": "{s} s remaining", "eta.min": "{m} min remaining", "eta.h": "{h} h {m} min remaining",
   "fw.public": "Windows treats this network as public and its firewall blocks files sent to you. Allow it only if you trust this network.",
   "fw.blocked": "Windows Firewall is preventing other computers from sending you files.",
-  "fw.denied": "Windows did not grant permission. You can send, but you may not be able to receive.",
+  "fw.steps": "In the Windows window, click “Change settings”, tick NexoDrop for this network and click OK.",
   "busy": "Wait for the transfer to finish, or cancel it first.",
   "n.ask": "{name} wants to send you something", "n.ask.body": "{what}. Open NexoDrop to accept or decline.",
   "n.received": "Files received", "n.received.body": "{what} from {name}, verified and saved.",

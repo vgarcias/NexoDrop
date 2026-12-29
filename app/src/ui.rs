@@ -191,9 +191,8 @@ async fn firewall_status(app: Shared<'_>) -> Result<Option<firewall::Status>, ()
 }
 
 #[tauri::command]
-async fn allow_firewall() -> bool {
-    let ask = || std::env::current_exe().is_ok_and(|exe| firewall::ask_to_allow(&exe));
-    tokio::task::spawn_blocking(ask).await.unwrap_or(false)
+fn open_firewall() -> bool {
+    firewall::open_settings()
 }
 
 #[tauri::command]
@@ -390,7 +389,7 @@ pub fn run(args: Args) {
         })
         .invoke_handler(tauri::generate_handler![
             init, send_files, decide, act, forget_ended, set_sharing, save_settings, pick, pick_destination,
-            open_folder, history, clear_history, firewall_status, allow_firewall, close_now, screenshot_ready
+            open_folder, history, clear_history, firewall_status, open_firewall, close_now, screenshot_ready
         ])
         .run(tauri::generate_context!())
         .expect("no se ha podido abrir la ventana");

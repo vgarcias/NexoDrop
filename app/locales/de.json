@@ -41,7 +41,7 @@
   "eta.s": "noch {s} s", "eta.min": "noch {m} min", "eta.h": "noch {h} h {m} min",
   "fw.public": "Windows behandelt dieses Netzwerk als öffentlich, und die Firewall blockiert an dich gesendete Dateien. Lass es nur zu, wenn du diesem Netzwerk vertraust.",
   "fw.blocked": "Die Windows-Firewall verhindert, dass andere Computer dir Dateien senden.",
-  "fw.denied": "Windows hat keine Erlaubnis erteilt. Du kannst senden, aber vielleicht nicht empfangen.",
+  "fw.steps": "Klicke im Windows-Fenster auf „Einstellungen ändern“, aktiviere NexoDrop für dieses Netzwerk und bestätige mit OK.",
   "busy": "Warte, bis die Übertragung fertig ist, oder brich sie vorher ab.",
   "n.ask": "{name} möchte dir etwas senden", "n.ask.body": "{what}. Öffne NexoDrop, um anzunehmen oder abzulehnen.",
   "n.received": "Dateien empfangen", "n.received.body": "{what} von {name}, geprüft und gespeichert.",
