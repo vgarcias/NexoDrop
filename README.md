@@ -1,0 +1,81 @@
+<p align="center">
+  <img src="app/icons/128x128@2x.png" alt="Logo de NexoDrop" width="128">
+</p>
+
+<h1 align="center">NexoDrop</h1>
+
+<p align="center">
+  Envía archivos y carpetas entre equipos Windows de la misma red local.<br>
+  Sin cuentas, sin nube y sin servidores.
+</p>
+
+<p align="center">
+  <a href="https://github.com/vgarcias/NexoDrop/releases/latest"><strong>Descargar NexoDrop</strong></a>
+</p>
+
+## Cómo se usa
+
+1. Abre NexoDrop en los dos equipos. Aparecerán solos en unos segundos.
+2. Arrastra archivos o carpetas a la ventana y elige el equipo de destino.
+3. Acepta en el otro equipo. Lo recibido se guarda en `Descargas\NexoDrop`.
+
+## Descarga
+
+Para Windows 10 y 11 de 64 bits. Está en la [última versión publicada](https://github.com/vgarcias/NexoDrop/releases/latest):
+
+| Archivo | Para qué sirve |
+|---|---|
+| `NexoDrop_…_instalador.exe` | Se instala en el equipo y configura el firewall. Pide permiso de administrador. |
+| `NexoDrop_…_portable.zip` | No se instala. Descomprímelo en una carpeta o un USB y abre `NexoDrop.exe`. |
+
+El programa no lleva firma digital, así que Windows avisará de que el editor es
+desconocido. Para continuar, pulsa **Más información → Ejecutar de todas formas**.
+
+Más detalles en la [guía de instalación](app/docs/INSTALACION.md).
+
+## Qué ofrece
+
+- Envío de archivos y carpetas completas, en ambos sentidos a la vez.
+- Pausa, cancelación y reanudación si se corta la red.
+- Comprobación de cada archivo con SHA-256 al recibirlo.
+- Elección ante archivos repetidos: conservar ambos, reemplazar u omitir.
+- Historial, notificaciones y tema claro u oscuro.
+- Nada en segundo plano: al cerrar la ventana, se cierra del todo.
+
+## Privacidad y seguridad
+
+- Los archivos van directamente de un equipo a otro, cifrados con TLS 1.3.
+- Por defecto, cada envío necesita tu aprobación.
+- La primera vez con un equipo, ambas pantallas muestran un código de 6 cifras para confirmar que es el correcto.
+- Solo se aceptan conexiones de la red local.
+- Nadie puede ver ni pedir tus archivos: el protocolo solo permite ofrecer envíos.
+
+El modelo de seguridad completo está en el [documento de diseño](app/docs/SDD.md#6-modelo-de-seguridad).
+
+## Si no aparece el otro equipo
+
+- Comprueba que NexoDrop está abierto y visible en los dos.
+- Conéctalos al mismo router. Las redes de invitados suelen aislar los equipos.
+- Si aparece un aviso del firewall, pulsa **Permitir**.
+- Desactiva la VPN un momento.
+
+Los equipos que están en subredes distintas no se descubren entre sí.
+
+## Compilar desde el código
+
+Necesitas Windows, [Rust](https://rustup.rs) y [Node.js](https://nodejs.org).
+
+```powershell
+cd app
+npm install
+npm run entrega
+```
+
+El instalador y el ZIP quedan en `app/entrega/`. Para ejecutar las pruebas, usa
+`cargo test`; el resto está en [PRUEBAS.md](app/docs/PRUEBAS.md).
+
+Hecho con [Tauri 2](https://tauri.app), Rust y TypeScript.
+
+## Licencia
+
+[MIT](LICENSE)
