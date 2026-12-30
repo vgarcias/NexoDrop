@@ -36,5 +36,10 @@ de firma de código es lo que más reduce estos avisos.
 
 Hacen falta Rust y Node. En la carpeta del proyecto: `npm install` y `npm run entrega` (los deja en `entrega/`).
 Publica solo lo que salga de `npm run entrega`: quita del ejecutable las rutas personales y lo analiza con Defender.
-Para firmarlo, añade el certificado en `bundle.windows.certificateThumbprint` de `tauri.conf.json`.
+
+**Paquete para Microsoft Store:** `npm run store` deja en `entrega/` el MSIX. Necesita `winapp`
+(`winget install Microsoft.WinAppCli`). Va sin firmar porque lo firma la Store al publicarlo: esa
+firma no cubre el instalador ni el ZIP. Los textos de la ficha están en `store/FICHA.md`.
+
+Para firmar el instalador, añade el certificado en `bundle.windows.certificateThumbprint` de `tauri.conf.json`.
 `cargo build` por sí solo basta para la aplicación; tras cambiar TypeScript, `npm run ui` antes.

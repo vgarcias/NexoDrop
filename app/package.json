@@ -6,7 +6,8 @@
   "scripts": {
     "ui": "tsc -p ui/tsconfig.json",
     "installer": "npm run ui && node installer/build.mjs",
-    "entrega": "npm run installer && node installer/portable.mjs"
+    "entrega": "npm run installer && node installer/portable.mjs",
+    "store": "npm run installer && node installer/store.mjs"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.13.1",

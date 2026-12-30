@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Paquete de Microsoft Store. Name, Publisher y PublisherDisplayName los asigna
+     Partner Center (Identidad del producto): si cambian, la Store lo rechaza.
+     installer/store.mjs pone la versión de tauri.conf.json. -->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:desktop2="http://schemas.microsoft.com/appx/manifest/desktop/windows10/2"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap desktop2 rescap">
+  <Identity
+    Name="VictorGarciaSanchez.NexoDrop"
+    Publisher="CN=96CA2D3C-0752-4B8B-BC21-CC21F45DC3C5"
+    Version="0.0.0.0"
+    ProcessorArchitecture="x64" />
+  <Properties>
+    <DisplayName>NexoDrop</DisplayName>
+    <PublisherDisplayName>Victor Garcia Sanchez</PublisherDisplayName>
+    <Description>Share files between computers on your local network</Description>
+    <Logo>Assets\StoreLogo.png</Logo>
+  </Properties>
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+  <Resources>
+    <Resource Language="en" />
+    <Resource Language="es" />
+    <Resource Language="zh-CN" />
+    <Resource Language="hi" />
+    <Resource Language="ar" />
+    <Resource Language="pt-BR" />
+    <Resource Language="fr" />
+    <Resource Language="ru" />
+    <Resource Language="de" />
+    <Resource Language="ja" />
+  </Resources>
+  <Applications>
+    <Application Id="NexoDrop" Executable="NexoDrop.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="NexoDrop"
+        Description="Share files between computers on your local network"
+        BackgroundColor="transparent"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png" />
+    </Application>
+  </Applications>
+  <Extensions>
+    <!-- Como la regla del instalador: nunca en redes públicas. -->
+    <desktop2:Extension Category="windows.firewallRules">
+      <desktop2:FirewallRules Executable="NexoDrop.exe">
+        <desktop2:Rule Direction="in" IPProtocol="TCP" Profile="domainAndPrivate" />
+        <desktop2:Rule Direction="in" IPProtocol="UDP" Profile="domainAndPrivate" />
+      </desktop2:FirewallRules>
+    </desktop2:Extension>
+  </Extensions>
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

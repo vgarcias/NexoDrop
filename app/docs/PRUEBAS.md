@@ -28,6 +28,7 @@ Para analizar un archivo a mano, sin que Defender lo borre:
 - [ ] Wi-Fi ↔ Wi-Fi, Ethernet ↔ Ethernet y combinado.
 - [ ] Apagar el Wi-Fi durante un envío y volver a conectarlo (cambio de IP incluido).
 - [ ] Aviso de Windows al recibir con la ventana minimizada.
+- [ ] Instalar desde Microsoft Store y enviar en ambos sentidos.
 - [ ] Desinstalar: no quedan ni programa ni regla de firewall.
 
 Límite conocido: entre subredes distintas los equipos no se descubren.

@@ -144,7 +144,7 @@ también con la versión 1.1.0. Un mensaje nuevo del núcleo necesita su clave `
 | Falso positivo del antivirus | Sin elevación ni cambios de firewall en el programa, datos de versión completos, análisis con Defender antes de publicar. La solución de fondo es la firma digital |
 | Router con aislamiento de clientes | No se puede evitar por software; se explica |
 | Subredes distintas | mDNS y difusión no cruzan routers: limitación documentada |
-| Sin certificado de firma | Windows SmartScreen avisará al instalar |
+| Sin certificado de firma | Windows SmartScreen avisará al instalar. La copia de Microsoft Store la firma Microsoft |
 | Windows 10 sin WebView2 | El instalador incluye el instalador de WebView2 (necesita Internet solo en ese caso) |
 
 ## 9. MVP y fases
